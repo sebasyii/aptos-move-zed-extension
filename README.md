@@ -40,7 +40,7 @@ The extension looks for `aptos-language-server` in this order:
        "aptos-language-server": {
          "binary": {
            "path": "/path/to/aptos-language-server",
-           "arguments": [],
+           "arguments": ["lsp-server"],
            "env": {}
          }
        }
