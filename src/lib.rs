@@ -21,7 +21,8 @@ impl MoveOnAptosExtension {
     ) -> Result<zed::Command> {
         let (platform, _arch) = zed::current_platform();
 
-        let mut args: Vec<String> = Vec::new();
+        // Without the `lsp-server` subcommand the binary exits immediately.
+        let mut args: Vec<String> = vec!["lsp-server".to_string()];
         let mut env: Vec<(String, String)> = match platform {
             zed::Os::Mac | zed::Os::Linux => worktree.shell_env(),
             zed::Os::Windows => Vec::new(),
