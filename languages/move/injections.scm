@@ -1,1 +1,2 @@
-; injections.scm — populated in Phase 3
+; No injections: Move has no embedded languages, and the grammar exposes
+; doc comments as plain comment tokens without injectable content.

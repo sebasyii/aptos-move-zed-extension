@@ -1,0 +1,18 @@
+[
+  {
+    "label": "aptos move test",
+    "command": "aptos",
+    "args": ["move", "test"]
+  },
+  {
+    "label": "aptos move test --filter $ZED_SYMBOL",
+    "command": "aptos",
+    "args": ["move", "test", "--filter", "$ZED_SYMBOL"],
+    "tags": ["move-test"]
+  },
+  {
+    "label": "aptos move compile",
+    "command": "aptos",
+    "args": ["move", "compile"]
+  }
+]
