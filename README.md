@@ -2,15 +2,31 @@
 
 [Move](https://aptos.dev/en/build/smart-contracts) language support for
 [Zed](https://zed.dev), powered by
-[`aptos-language-server`](https://github.com/aptos-labs/move-vscode-extension).
+[`aptos-language-server`](https://github.com/aptos-labs/move-vscode-extension)
+and the official
+[tree-sitter-move-on-aptos](https://github.com/aptos-labs/tree-sitter-move-on-aptos)
+grammar.
 
 ## Features
 
-- Syntax highlighting via the official
-  [tree-sitter-move-on-aptos](https://github.com/aptos-labs/tree-sitter-move-on-aptos) grammar
-- Full LSP support through `aptos-language-server`: completion, hover,
-  go-to-definition, references, rename, diagnostics, inlay hints, and
-  formatting via movefmt
+- Syntax highlighting, outline, code folding, and bracket matching for Move,
+  including Move 2 syntax (enums, receiver-style calls) and the spec language
+- Full LSP support via `aptos-language-server`: completion, hover,
+  go-to-definition, find references, rename, diagnostics, signature help,
+  document/workspace symbols, code actions, selection ranges, and inlay hints
+- Formatting via [movefmt](https://github.com/movebit/movefmt) (through the
+  language server)
+- Optional LSP semantic highlighting on top of tree-sitter
+- Run `#[test]` functions directly from the editor via runnables
+
+## Requirements
+
+- To resolve dependencies (e.g. `AptosFramework`), packages must have been
+  compiled at least once: run `aptos move compile` in the package directory.
+  The language server does not download dependencies itself.
+- For formatting, `movefmt` must be installed (`aptos update movefmt` or from
+  source). Point the server at a custom location with the `movefmt.path`
+  setting if it is not on your `PATH`.
 
 ## Language server installation
 
@@ -24,7 +40,8 @@ The extension looks for `aptos-language-server` in this order:
        "aptos-language-server": {
          "binary": {
            "path": "/path/to/aptos-language-server",
-           "arguments": []
+           "arguments": [],
+           "env": {}
          }
        }
      }
@@ -87,10 +104,74 @@ same as the VSCode extension's `move-on-aptos.*` options, minus the prefix:
 }
 ```
 
-VSCode-client-only options (`server.path`, `server.extraEnv`, `trace.server`,
-`statusBar.*`, `dap.*`, `showSyntaxTree`, `initializeStopped`) do not apply.
-Use `lsp.aptos-language-server.binary.{path,arguments,env}` to control the
-server binary instead.
+### Migrating from VSCode
+
+| VSCode (`settings.json`)                  | Zed (`settings.json`)                                        |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `move-on-aptos.server.path`               | `lsp.aptos-language-server.binary.path`                       |
+| `move-on-aptos.server.extraEnv`           | `lsp.aptos-language-server.binary.env`                        |
+| `move-on-aptos.<any other key>`           | `lsp.aptos-language-server.settings.<key>`                    |
+| `editor.formatOnSave`                     | `"languages": { "Move": { "format_on_save": "on" } }`         |
+| inlay hint display toggles                | `"inlay_hints": { "enabled": true }` (global or per-language) |
+
+VSCode-client-only options (`trace.server`, `statusBar.*`, `dap.*`,
+`showSyntaxTree`, `initializeStopped`) have no Zed equivalent.
+
+### Not ported 1:1 from the VSCode extension
+
+- **Run/Debug code lenses** (`lens.run`): Zed does not execute code lenses.
+  Use the runnables instead — a play button appears next to each `#[test]`
+  function and runs `aptos move test --filter <name>` (see Tasks below).
+- **Organize Imports command**: uses a custom LSP request
+  (`aptos-language-server/organizeImports`) that Zed cannot invoke. Regular
+  code actions (including auto-import completions) still work.
+- **Syntax tree view / analyzer status / server version commands**: custom
+  LSP requests, not reachable from Zed. For a tree-sitter (not server) syntax
+  tree, use Zed's `dev: open syntax tree view`.
+- **Move debugger (`dap.*`)**: the VSCode DAP integration is not part of this
+  extension.
+
+## Tasks and running tests
+
+`#[test]` functions get a runnable indicator in the gutter, wired to:
+
+```sh
+aptos move test --filter <function_name>
+```
+
+Tasks run from the worktree root. If your `Move.toml` lives in a
+subdirectory, define your own task in `.zed/tasks.json` with the appropriate
+`"cwd"`, reusing the `move-test` tag:
+
+```json
+[
+  {
+    "label": "aptos move test $ZED_SYMBOL",
+    "command": "aptos",
+    "args": ["move", "test", "--filter", "$ZED_SYMBOL"],
+    "cwd": "$ZED_WORKTREE_ROOT/contracts",
+    "tags": ["move-test"]
+  }
+]
+```
+
+The `aptos move test` / `aptos move compile` tasks are also available via
+`task: spawn`. All of them require the
+[Aptos CLI](https://aptos.dev/en/build/cli) on your `PATH`.
+
+## Formatting
+
+The server formats through `movefmt`. Enable format-on-save for Move:
+
+```json
+{
+  "languages": {
+    "Move": {
+      "format_on_save": "on"
+    }
+  }
+}
+```
 
 ## Semantic tokens
 
@@ -113,7 +194,22 @@ non-standard token types (e.g. `builtinType`, `boolean`, operator and
 punctuation subtypes) in `languages/move/semantic_token_rules.json`; you can
 override any of them via `semantic_token_rules` in your Zed settings.
 
-<!-- TODO(phase 5): full VSCode key -> Zed location mapping table, troubleshooting -->
+## Troubleshooting
+
+- **No diagnostics / features missing**: make sure the package compiles:
+  `aptos move compile`. The server needs resolvable dependencies.
+- **Which binary is running?** Open the language server logs:
+  `dev: open language server logs` from the command palette, which also shows
+  the server's stderr. The download cache lives in the extension work
+  directory (`~/.local/share/zed/extensions/work/move-on-aptos` on Linux,
+  `~/Library/Application Support/Zed/extensions/work/move-on-aptos` on macOS).
+- **Formatting fails**: install `movefmt`, or set `movefmt.path`. Version
+  mismatches are reported in the server logs.
+- **Verbose logging**: launch Zed as `zed --foreground` in a terminal to see
+  extension and language server output, or check the Zed log via
+  `zed: open log`.
+- **Restart the server**: `editor: restart language server` from the command
+  palette.
 
 ## License
 
