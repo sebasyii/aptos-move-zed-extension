@@ -1,0 +1,5 @@
+/target
+/vendor
+/grammars
+*.wasm
+PLAN.md

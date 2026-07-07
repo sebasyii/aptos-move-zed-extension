@@ -1,0 +1,16 @@
+id = "move-on-aptos"
+name = "Move on Aptos"
+description = "Move language support for Aptos: syntax highlighting, outline, and aptos-language-server integration."
+version = "0.0.1"
+schema_version = 1
+authors = ["Sebastian Yii <sebas.yxh@gmail.com>"]
+# TODO: set to the real public repo URL before publishing to zed-industries/extensions
+repository = "https://github.com/TODO/zed-move-on-aptos"
+
+[language_servers.aptos-language-server]
+name = "Aptos Language Server"
+languages = ["Move"]
+
+[grammars.move]
+repository = "https://github.com/aptos-labs/tree-sitter-move-on-aptos"
+commit = "12906b341de7cef81cf03d7d91dae51d8a9299e7"
