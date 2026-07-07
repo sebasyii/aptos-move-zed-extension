@@ -92,6 +92,27 @@ VSCode-client-only options (`server.path`, `server.extraEnv`, `trace.server`,
 Use `lsp.aptos-language-server.binary.{path,arguments,env}` to control the
 server binary instead.
 
+## Semantic tokens
+
+`aptos-language-server` provides rust-analyzer-style semantic highlighting on
+top of tree-sitter. Zed has this **off by default**; opt in per language:
+
+```json
+{
+  "languages": {
+    "Move": {
+      "semantic_tokens": "combined"
+    }
+  }
+}
+```
+
+`"combined"` layers LSP tokens over tree-sitter highlighting; `"full"` uses
+LSP tokens exclusively. The extension ships mappings for the server's
+non-standard token types (e.g. `builtinType`, `boolean`, operator and
+punctuation subtypes) in `languages/move/semantic_token_rules.json`; you can
+override any of them via `semantic_token_rules` in your Zed settings.
+
 <!-- TODO(phase 5): full VSCode key -> Zed location mapping table, troubleshooting -->
 
 ## License
