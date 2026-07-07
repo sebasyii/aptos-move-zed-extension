@@ -1,0 +1,26 @@
+# Bumps the extension version in the zed-industries/extensions registry
+# whenever a v* tag is pushed.
+#
+# Setup required:
+#   1. Fork zed-industries/extensions and set `push-to` below to your fork.
+#   2. Create a personal access token with `repo` and `workflow` scopes and
+#      add it as the COMMITTER_TOKEN repository secret.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    name: Publish to Zed extensions registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: huacnlee/zed-extension-action@v2
+        with:
+          extension-name: move-on-aptos
+          # TODO: replace with your fork of zed-industries/extensions
+          push-to: TODO/extensions
+        env:
+          COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}

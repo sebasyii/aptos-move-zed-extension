@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Build extension (wasm32-wasip1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --target wasm32-wasip1
+
+  validate:
+    name: Validate config and queries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          python3 -m json.tool languages/move/tasks.json > /dev/null
+          python3 -m json.tool languages/move/semantic_token_rules.json > /dev/null
+
+      - name: Install tree-sitter CLI
+        run: npm install -g tree-sitter-cli@0.26.9
+
+      - name: Check out pinned grammar
+        run: |
+          repo=$(awk '/\[grammars\.move\]/{f=1} f && /repository/{print; exit}' extension.toml | cut -d'"' -f2)
+          rev=$(awk '/\[grammars\.move\]/{f=1} f && /commit/{print; exit}' extension.toml | cut -d'"' -f2)
+          echo "grammar: $repo @ $rev"
+          git clone "$repo" grammar
+          git -C grammar checkout "$rev"
+
+      - name: Grammar builds to WASM
+        working-directory: grammar
+        run: tree-sitter build --wasm -o /tmp/grammar.wasm
+
+      - name: Fixtures parse without errors
+        working-directory: grammar
+        run: tree-sitter parse ../test-fixtures/*.move --quiet --stat
+
+      - name: Queries are valid against the pinned grammar
+        working-directory: grammar
+        run: |
+          status=0
+          for q in ../languages/move/*.scm; do
+            for f in ../test-fixtures/*.move; do
+              if ! tree-sitter query "$q" "$f" > /dev/null; then
+                echo "FAILED: $q on $f"
+                status=1
+              fi
+            done
+          done
+          exit $status
