@@ -31,8 +31,8 @@ jobs:
 
       - name: Check out pinned grammar
         run: |
-          repo=$(awk '/\[grammars\.move\]/{f=1} f && /repository/{print; exit}' extension.toml | cut -d'"' -f2)
-          rev=$(awk '/\[grammars\.move\]/{f=1} f && /commit/{print; exit}' extension.toml | cut -d'"' -f2)
+          repo=$(awk '/\[grammars\.move_on_aptos\]/{f=1} f && /repository/{print; exit}' extension.toml | cut -d'"' -f2)
+          rev=$(awk '/\[grammars\.move_on_aptos\]/{f=1} f && /commit/{print; exit}' extension.toml | cut -d'"' -f2)
           echo "grammar: $repo @ $rev"
           git clone "$repo" grammar
           git -C grammar checkout "$rev"

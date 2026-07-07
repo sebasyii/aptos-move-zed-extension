@@ -11,6 +11,9 @@ repository = "https://github.com/TODO/zed-move-on-aptos"
 name = "Aptos Language Server"
 languages = ["Move"]
 
-[grammars.move]
+# The key must be `move_on_aptos`: Zed links the grammar WASM with
+# --export=tree_sitter_<key>, and this grammar's C entry point is
+# tree_sitter_move_on_aptos.
+[grammars.move_on_aptos]
 repository = "https://github.com/aptos-labs/tree-sitter-move-on-aptos"
 commit = "12906b341de7cef81cf03d7d91dae51d8a9299e7"

@@ -1,5 +1,5 @@
 name = "Move"
-grammar = "move"
+grammar = "move_on_aptos"
 path_suffixes = ["move"]
 line_comments = ["// ", "/// "]
 block_comment = ["/* ", " */"]
