@@ -32,9 +32,67 @@ The extension looks for `aptos-language-server` in this order:
    ```
 
 2. `aptos-language-server` on your `PATH`
-3. (Planned) automatic download from GitHub releases
+3. A previously downloaded binary in the extension cache
+4. Automatic download of the latest release from
+   [aptos-labs/move-vscode-extension](https://github.com/aptos-labs/move-vscode-extension/releases)
 
-<!-- TODO(phase 5): settings reference (VSCode key -> Zed location), troubleshooting -->
+Prebuilt binaries exist for macOS (arm64, x64), Linux (x64), and Windows (x64).
+On other platforms (e.g. Linux arm64), install the server yourself and put it
+on your `PATH`:
+
+```sh
+cargo install --git https://github.com/aptos-labs/move-vscode-extension aptos-language-server
+```
+
+## Server settings
+
+Settings are passed through to `aptos-language-server` from
+`lsp.aptos-language-server.settings` in your Zed settings. The keys are the
+same as the VSCode extension's `move-on-aptos.*` options, minus the prefix:
+
+```json
+{
+  "lsp": {
+    "aptos-language-server": {
+      "settings": {
+        "aptosPath": null,
+        "completion": { "autoimport": { "enable": false } },
+        "diagnostics": {
+          "enable": true,
+          "disabled": ["missing-const-doc-comment"],
+          "enableOnly": [],
+          "needsTypeAnnotation": false
+        },
+        "inlayHints": {
+          "renderColons": true,
+          "parameterHints": { "enable": true },
+          "rangeExclusiveHints": { "enable": true },
+          "typeHints": {
+            "enable": true,
+            "hideClosureParameter": false,
+            "showForTuples": true
+          }
+        },
+        "lens": {
+          "enable": true,
+          "location": "above_name",
+          "run": { "enable": true },
+          "specifications": { "enable": true }
+        },
+        "movefmt": { "path": null, "extraArgs": [] },
+        "tests": { "extraArgs": [] }
+      }
+    }
+  }
+}
+```
+
+VSCode-client-only options (`server.path`, `server.extraEnv`, `trace.server`,
+`statusBar.*`, `dap.*`, `showSyntaxTree`, `initializeStopped`) do not apply.
+Use `lsp.aptos-language-server.binary.{path,arguments,env}` to control the
+server binary instead.
+
+<!-- TODO(phase 5): full VSCode key -> Zed location mapping table, troubleshooting -->
 
 ## License
 
