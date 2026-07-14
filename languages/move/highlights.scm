@@ -172,10 +172,12 @@
   "as"
   "is"
   "in"
-  "copy"
   "move"
   "exists"
 ] @keyword
+
+(copy_expression
+  "copy" @keyword)
 
 ; Control flow
 [
